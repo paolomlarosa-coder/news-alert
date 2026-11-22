@@ -248,6 +248,27 @@ def in_window(cfg):
     return False
 
 
+def save_archive(rows, dry=False):
+    # archivio storico: archive.json (committato dal workflow), max 6000 notizie
+    if dry or not rows:
+        return
+    path = os.path.join(HERE, "archive.json")
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+    except Exception:
+        data = []
+    idx = {d["l"]: d for d in data}
+    for r in rows:
+        old = idx.get(r["l"])
+        if old:
+            r["ts"] = old["ts"]
+            r["s"] = max(r["s"], old["s"])
+            r["c"] = sorted(set(r["c"]) | set(old["c"]))
+        idx[r["l"]] = r
+    data = sorted(idx.values(), key=lambda d: -d["ts"])[:6000]
+    json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+
 def run_cycle(cfg, db, scorer, dry=False, force=False):
     # Fuori dalle fasce orarie le notizie vengono comunque pubblicate nell'elenco di ntfy,
     # ma in silenzio (priorita' 1). Nelle fasce arrivano con suono (priorita' 3-5).
@@ -311,13 +332,17 @@ def run_cycle(cfg, db, scorer, dry=False, force=False):
     pending_cut = time.time() - float(cfg.get("pending_hours", 14)) * 3600
     cand = [r[0] for r in db.execute("SELECT id FROM stories WHERE first_seen >= ?", (pending_cut,))]
     loud_q, silent_q = [], []
+    arch_rows = []
     for sid in cand:
         age = touched.get(sid)
-        title, link, srcs, cats, base, level, loud = db.execute(
-            "SELECT title,link,sources,cats,base,level,loud FROM stories WHERE id=?", (sid,)
+        title, link, srcs, cats, base, level, loud, first_seen = db.execute(
+            "SELECT title,link,sources,cats,base,level,loud,first_seen FROM stories WHERE id=?", (sid,)
         ).fetchone()
         srcs = json.loads(srcs)
         score = scorer.total(base, len(srcs), age)
+        if score >= floor:
+            arch_rows.append({"t": title, "l": link, "s": round(score, 1), "c": json.loads(cats),
+                              "n": len(srcs), "ts": int(first_seen)})
         boom = score >= threshold and len(srcs) >= boom_sources
         new_level = 2 if boom else 1
         row = (score, sid, title, link, srcs, json.loads(cats), new_level)
@@ -344,6 +369,7 @@ def run_cycle(cfg, db, scorer, dry=False, force=False):
         body = f"{title}\nTestate ({len(srcs)}): {', '.join(srcs[:6])}"
         notify(cfg, head, body, link, 1, dry)
         db.execute("UPDATE stories SET level=? WHERE id=?", (lvl, sid))
+    save_archive(arch_rows, dry)
     db.commit()  # quel che supera i limiti resta in attesa per il prossimo giro
     log(f"giro completato: {len(touched)} storie rilevanti, "
         f"{min(len(loud_q), cap)} avvisi con suono, {min(len(silent_q), silent_cap)} in silenzio")
