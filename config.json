@@ -1,7 +1,7 @@
 {
   "poll_minutes": 5,
   "max_age_hours": 6,
-  "alert_threshold": 5.0,
+  "alert_threshold": 4.0,
   "boom_sources": 4,
   "per_extra_source": 1.0,
   "max_alerts_per_cycle": 5,
