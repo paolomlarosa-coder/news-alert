@@ -171,6 +171,10 @@ def open_db(path):
             id INTEGER PRIMARY KEY AUTOINCREMENT, tokens TEXT, title TEXT, link TEXT,
             sources TEXT, cats TEXT, base REAL, first_seen REAL, level INTEGER DEFAULT 0)"""
     )
+    try:  # level = pubblicata in elenco (0/1/2), loud = avvisata con suono (0/1/2)
+        db.execute("ALTER TABLE stories ADD COLUMN loud INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
     return db
 
 
@@ -199,7 +203,7 @@ def notify(cfg, title, body, link, priority, dry=False):
     tg = n.get("telegram", {})
     token = os.environ.get("TELEGRAM_TOKEN") or tg.get("token")
     chat = os.environ.get("TELEGRAM_CHAT_ID") or tg.get("chat_id")
-    if token and chat and "INSERISCI" not in str(token):
+    if token and chat and "INSERISCI" not in str(token) and priority >= 3:
         try:
             text = f"<b>{html.escape(title)}</b>\n{html.escape(body)}\n{html.escape(link)}"
             http_post(
@@ -216,7 +220,8 @@ def notify(cfg, title, body, link, priority, dry=False):
             http_post(
                 nt.get("server", "https://ntfy.sh") + "/",
                 {"topic": topic, "title": title, "message": body, "click": link,
-                 "priority": 5 if priority >= 2 else 3, "tags": ["rotating_light"]},
+                 "priority": int(priority),
+                 "tags": ["rotating_light"] if priority >= 4 else ["newspaper"]},
             )
         except Exception as e:
             log("ntfy errore:", e)
@@ -244,12 +249,14 @@ def in_window(cfg):
 
 
 def run_cycle(cfg, db, scorer, dry=False, force=False):
-    if not force and not in_window(cfg):
-        log("fuori dalle fasce orarie di invio: salto il giro")
-        return
+    # Fuori dalle fasce orarie le notizie vengono comunque pubblicate nell'elenco di ntfy,
+    # ma in silenzio (priorita' 1). Nelle fasce arrivano con suono (priorita' 3-5).
+    loud_ok = force or in_window(cfg)
     now = datetime.now(timezone.utc)
     max_age = timedelta(hours=float(cfg.get("max_age_hours", 6)))
     threshold = float(cfg.get("alert_threshold", 4.0))
+    floor = float(cfg.get("floor_threshold", 2.5))
+    silent_cap = int(cfg.get("max_silent_per_cycle", 15))
     boom_sources = int(cfg.get("boom_sources", 4))
     cap = int(cfg.get("max_alerts_per_cycle", 5))
     touched = {}
@@ -303,30 +310,43 @@ def run_cycle(cfg, db, scorer, dry=False, force=False):
     # cosi' nulla di importante si perde fuori dalle fasce orarie o per il limite di avvisi
     pending_cut = time.time() - float(cfg.get("pending_hours", 14)) * 3600
     cand = [r[0] for r in db.execute("SELECT id FROM stories WHERE first_seen >= ?", (pending_cut,))]
-    alerts = []
+    loud_q, silent_q = [], []
     for sid in cand:
         age = touched.get(sid)
-        title, link, srcs, cats, base, level = db.execute(
-            "SELECT title,link,sources,cats,base,level FROM stories WHERE id=?", (sid,)
+        title, link, srcs, cats, base, level, loud = db.execute(
+            "SELECT title,link,sources,cats,base,level,loud FROM stories WHERE id=?", (sid,)
         ).fetchone()
         srcs = json.loads(srcs)
         score = scorer.total(base, len(srcs), age)
-        new_level = 0
-        if score >= threshold:
-            new_level = 1
-        if score >= threshold and len(srcs) >= boom_sources:
-            new_level = 2
-        if new_level > level:
-            alerts.append((score, sid, title, link, srcs, json.loads(cats), new_level))
-    alerts.sort(reverse=True)
+        boom = score >= threshold and len(srcs) >= boom_sources
+        new_level = 2 if boom else 1
+        row = (score, sid, title, link, srcs, json.loads(cats), new_level)
+        if loud_ok and score >= threshold and loud < new_level:
+            loud_q.append(row)      # avviso con suono (nelle fasce orarie)
+        elif score >= floor and level < new_level and not (score >= threshold and loud_ok):
+            silent_q.append(row)    # solo in elenco, senza suono
+    loud_q.sort(reverse=True)
+    silent_q.sort(reverse=True)
 
-    for score, sid, title, link, srcs, cats, lvl in alerts[:cap]:
+    for score, sid, title, link, srcs, cats, lvl in loud_q[:cap]:
+        if lvl == 2 or score >= 8:
+            prio = 5
+        elif score >= 6:
+            prio = 4
+        else:
+            prio = 3
         head = ("🔥 STA ESPLODENDO" if lvl == 2 else "🚨 Nuova notizia") + f" (punteggio {score})"
         body = f"{title}\nTemi: {', '.join(cats)}\nTestate ({len(srcs)}): {', '.join(srcs[:6])}"
-        notify(cfg, head, body, link, lvl, dry)
+        notify(cfg, head, body, link, prio, dry)
+        db.execute("UPDATE stories SET level=MAX(level,?), loud=? WHERE id=?", (lvl, lvl, sid))
+    for score, sid, title, link, srcs, cats, lvl in silent_q[:silent_cap]:
+        head = f"📰 {score} · {', '.join(cats)}"
+        body = f"{title}\nTestate ({len(srcs)}): {', '.join(srcs[:6])}"
+        notify(cfg, head, body, link, 1, dry)
         db.execute("UPDATE stories SET level=? WHERE id=?", (lvl, sid))
-    db.commit()  # gli avvisi oltre il limite restano in attesa per il prossimo giro
-    log(f"giro completato: {len(touched)} storie rilevanti, {min(len(alerts), cap)} avvisi")
+    db.commit()  # quel che supera i limiti resta in attesa per il prossimo giro
+    log(f"giro completato: {len(touched)} storie rilevanti, "
+        f"{min(len(loud_q), cap)} avvisi con suono, {min(len(silent_q), silent_cap)} in silenzio")
 
 
 def main():

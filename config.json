@@ -5,6 +5,8 @@
   "timezone": "Europe/Rome",
   "send_windows": ["08:00-09:00", "13:00-14:00", "19:00-20:00"],
   "alert_threshold": 4.0,
+  "floor_threshold": 2.5,
+  "max_silent_per_cycle": 15,
   "boom_sources": 4,
   "per_extra_source": 1.0,
   "max_alerts_per_cycle": 5,
