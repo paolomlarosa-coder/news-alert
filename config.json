@@ -1,0 +1,104 @@
+{
+  "poll_minutes": 5,
+  "max_age_hours": 6,
+  "alert_threshold": 5.0,
+  "boom_sources": 4,
+  "per_extra_source": 1.0,
+  "max_alerts_per_cycle": 5,
+  "db_file": "news_alert.db",
+
+  "notify": {
+    "telegram": { "token": "INSERISCI_TOKEN_BOT", "chat_id": "INSERISCI_CHAT_ID" },
+    "ntfy": { "server": "https://ntfy.sh", "topic": "INSERISCI_UN_NOME_SEGRETO_LUNGO" }
+  },
+
+  "categories": {
+    "maranza": {
+      "weight": 3.0,
+      "regex": "maranz|baby ?gang|gang giovanil|bande giovanil|risse? tra giovan|molestie di gruppo|movida violenta|trapper"
+    },
+    "stranieri": {
+      "weight": 2.0,
+      "regex": "stranier|immigrat|migrant|extracomunitar|clandestin|irregolar|richiedent\\w+ asilo|nordafrican|magrebin|marocchin|tunisin|egiziano|albanese|romeno|rumeno|nigerian|senegales|bengales|pakistan|afghan|seconda generazione|ius scholae|ius soli|cittadinanza|sbarch|\\bcpr\\b|permesso di soggiorno|espuls|rimpatri|\\bong\\b"
+    },
+    "violenza": {
+      "weight": 1.5,
+      "regex": "aggredit|aggression|accoltell|rapin|violenza sessuale|stupr|molest|\\brissa|pestagg|sparatoria|omicid|borseggi|scippo|machete|coltell|arrestat\\w+ per|denunciat"
+    },
+    "manifestazioni": {
+      "weight": 2.0,
+      "regex": "manifestazion|corteo|presidio|scontri|blocco stradale|occupazion|antagonist|pro[- ]?pal|cariche|sciopero generale|piazza"
+    },
+    "sicurezza": {
+      "weight": 1.0,
+      "regex": "decreto sicurezza|zona rossa|daspo|ordine pubblico|sicurezza urbana|degrado|stazione|periferia"
+    },
+    "virale": {
+      "weight": 1.5,
+      "regex": "virale|viral|video choc|\\bchoc\\b|shock|tiktok|polemica|indignazione|bufera|scoppia|esplode|sui social|social"
+    },
+    "islam": {
+      "weight": 2.5,
+      "regex": "\\bislam|musulman|moschea|moschee|\\bimam|burqa|hijab|\\bvelo islamico|jihad|islamist|radicalizzat|terroris"
+    },
+    "politici": {
+      "weight": 2.0,
+      "regex": "vannacci|schlein|fratoianni|bonelli|partito democratico|\\bpd\\b|\\bavs\\b|sinistra italiana|campo largo"
+    },
+    "esteri": {
+      "weight": 1.0,
+      "regex": "\\beuropa\\b|unione europea|\\bue\\b|bruxelles|von der leyen|parlamento europeo|ucraina|zelensky|putin|\\bamerica\\b|\\busa\\b|stati uniti|trump|casa bianca"
+    },
+    "lgbt": {
+      "weight": 2.0,
+      "regex": "gay pride|\\bpride\\b|lgbt|omofob|coppie omosessual|omosessual|adozion\\w* .*omogenitorial|famiglie arcobaleno|unioni civili|ddl zan|genitori omosessual"
+    }
+  },
+
+  "combos": [
+    { "cats": ["violenza", "stranieri"], "bonus": 2.0 },
+    { "cats": ["maranza", "violenza"], "bonus": 1.0 },
+    { "cats": ["manifestazioni", "stranieri"], "bonus": 1.0 },
+    { "cats": ["islam", "violenza"], "bonus": 1.5 },
+    { "cats": ["politici", "virale"], "bonus": 1.0 },
+    { "cats": ["lgbt", "politici"], "bonus": 1.0 },
+    { "cats": ["lgbt", "virale"], "bonus": 1.0 }
+  ],
+
+  "exclude_regex": "calciomercato|oroscopo|serie a\\b|champions league|gossip|meteo|ricetta",
+
+  "feeds": [
+    { "name": "ANSA Cronaca", "url": "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml" },
+    { "name": "ANSA Politica", "url": "https://www.ansa.it/sito/notizie/politica/politica_rss.xml" },
+    { "name": "Open", "url": "https://www.open.online/feed/" },
+    { "name": "GN Il Giornale", "google": true,
+      "url": "https://news.google.com/rss/search?q=site:ilgiornale.it+when:1d&hl=it&gl=IT&ceid=IT:it" },
+    { "name": "GN Libero", "google": true,
+      "url": "https://news.google.com/rss/search?q=site:liberoquotidiano.it+when:1d&hl=it&gl=IT&ceid=IT:it" },
+    { "name": "GN Il Tempo", "google": true,
+      "url": "https://news.google.com/rss/search?q=site:iltempo.it+when:1d&hl=it&gl=IT&ceid=IT:it" },
+    { "name": "GN Fanpage", "google": true,
+      "url": "https://news.google.com/rss/search?q=site:fanpage.it+when:1d&hl=it&gl=IT&ceid=IT:it" },
+    { "name": "GN Today", "google": true,
+      "url": "https://news.google.com/rss/search?q=site:today.it+when:1d&hl=it&gl=IT&ceid=IT:it" },
+
+    { "name": "GN maranza", "google": true,
+      "url": "https://news.google.com/rss/search?q=maranza+OR+%22baby+gang%22&hl=it&gl=IT&ceid=IT:it&when=1d" },
+    { "name": "GN aggressione stranieri", "google": true,
+      "url": "https://news.google.com/rss/search?q=aggressione+OR+accoltellato+OR+stupro+straniero+OR+immigrato+OR+nordafricano&hl=it&gl=IT&ceid=IT:it&when=1d" },
+    { "name": "GN manifestazioni", "google": true,
+      "url": "https://news.google.com/rss/search?q=corteo+OR+manifestazione+OR+scontri+OR+presidio&hl=it&gl=IT&ceid=IT:it&when=1d" },
+    { "name": "GN sbarchi CPR", "google": true,
+      "url": "https://news.google.com/rss/search?q=sbarchi+OR+CPR+OR+rimpatri+OR+%22ius+scholae%22&hl=it&gl=IT&ceid=IT:it&when=1d" },
+    { "name": "GN politici", "google": true,
+      "url": "https://news.google.com/rss/search?q=Vannacci+OR+Schlein+OR+Fratoianni+OR+Bonelli+OR+%22Partito+democratico%22&hl=it&gl=IT&ceid=IT:it&when=1d" },
+    { "name": "GN islam", "google": true,
+      "url": "https://news.google.com/rss/search?q=islam+OR+moschea+OR+velo+OR+musulmani+Italia&hl=it&gl=IT&ceid=IT:it&when=1d" },
+    { "name": "GN LGBT", "google": true,
+      "url": "https://news.google.com/rss/search?q=%22gay+pride%22+OR+%22coppie+omosessuali%22+OR+adozioni+omosessuali+OR+omofobia&hl=it&gl=IT&ceid=IT:it&when=1d" },
+    { "name": "GN esteri", "google": true,
+      "url": "https://news.google.com/rss/search?q=%22guerra+in+Ucraina%22+OR+Trump+OR+%22Unione+europea%22&hl=it&gl=IT&ceid=IT:it&when=1d" },
+    { "name": "GN video virale", "google": true,
+      "url": "https://news.google.com/rss/search?q=%22video+choc%22+OR+%22video+virale%22+OR+bufera+social+stranieri&hl=it&gl=IT&ceid=IT:it&when=1d" }
+  ]
+}
