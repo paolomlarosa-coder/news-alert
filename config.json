@@ -70,6 +70,34 @@
     "futuro_nazionale": {
       "weight": 3.0,
       "regex": "futuro nazionale|\\bfn\\b.{0,20}vannacci|vannacci.{0,30}(partito|movimento|lista)|generale vannacci|vannacciani"
+    },
+    "vannacci": {
+      "weight": 0.5,
+      "regex": "vannacci"
+    },
+    "schlein": {
+      "weight": 0.5,
+      "regex": "schlein"
+    },
+    "bonelli": {
+      "weight": 0.5,
+      "regex": "bonelli"
+    },
+    "fratoianni": {
+      "weight": 0.5,
+      "regex": "fratoianni"
+    },
+    "meloni": {
+      "weight": 2.0,
+      "regex": "giorgia meloni|\\bmeloni\\b|premier meloni|governo meloni"
+    },
+    "salis": {
+      "weight": 2.0,
+      "regex": "ilaria salis|\\bsalis\\b"
+    },
+    "conte": {
+      "weight": 2.0,
+      "regex": "giuseppe conte|\\bconte\\b.{0,40}(m5s|5 stelle|movimento|grillo)|(m5s|5 stelle).{0,40}\\bconte\\b"
     }
   },
   "combos": [
@@ -211,6 +239,11 @@
       "name": "GN Futuro Nazionale",
       "google": true,
       "url": "https://news.google.com/rss/search?q=%22Futuro+Nazionale%22+OR+Vannacci+when:1d&hl=it&gl=IT&ceid=IT:it"
+    },
+    {
+      "name": "GN Meloni Salis Conte",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=Meloni+OR+%22Ilaria+Salis%22+OR+%22Giuseppe+Conte%22+when:1d&hl=it&gl=IT&ceid=IT:it"
     }
   ]
 }
