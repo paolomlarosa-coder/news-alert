@@ -3,7 +3,11 @@
   "max_age_hours": 14,
   "pending_hours": 14,
   "timezone": "Europe/Rome",
-  "send_windows": ["08:00-09:00", "13:00-14:00", "19:00-20:00"],
+  "send_windows": [
+    "08:00-09:00",
+    "13:00-14:00",
+    "19:00-20:00"
+  ],
   "alert_threshold": 4.0,
   "floor_threshold": 2.5,
   "max_silent_per_cycle": 15,
@@ -12,12 +16,16 @@
   "per_extra_source": 1.0,
   "max_alerts_per_cycle": 5,
   "db_file": "news_alert.db",
-
   "notify": {
-    "telegram": { "token": "INSERISCI_TOKEN_BOT", "chat_id": "INSERISCI_CHAT_ID" },
-    "ntfy": { "server": "https://ntfy.sh", "topic": "INSERISCI_UN_NOME_SEGRETO_LUNGO" }
+    "telegram": {
+      "token": "INSERISCI_TOKEN_BOT",
+      "chat_id": "INSERISCI_CHAT_ID"
+    },
+    "ntfy": {
+      "server": "https://ntfy.sh",
+      "topic": "INSERISCI_UN_NOME_SEGRETO_LUNGO"
+    }
   },
-
   "categories": {
     "maranza": {
       "weight": 3.0,
@@ -58,53 +66,151 @@
     "lgbt": {
       "weight": 2.0,
       "regex": "gay pride|\\bpride\\b|lgbt|omofob|coppie omosessual|omosessual|adozion\\w* .*omogenitorial|famiglie arcobaleno|unioni civili|ddl zan|genitori omosessual"
+    },
+    "futuro_nazionale": {
+      "weight": 3.0,
+      "regex": "futuro nazionale|\\bfn\\b.{0,20}vannacci|vannacci.{0,30}(partito|movimento|lista)|generale vannacci|vannacciani"
     }
   },
-
   "combos": [
-    { "cats": ["violenza", "stranieri"], "bonus": 2.0 },
-    { "cats": ["maranza", "violenza"], "bonus": 1.0 },
-    { "cats": ["manifestazioni", "stranieri"], "bonus": 1.0 },
-    { "cats": ["islam", "violenza"], "bonus": 1.5 },
-    { "cats": ["politici", "virale"], "bonus": 1.0 },
-    { "cats": ["lgbt", "politici"], "bonus": 1.0 },
-    { "cats": ["lgbt", "virale"], "bonus": 1.0 }
+    {
+      "cats": [
+        "violenza",
+        "stranieri"
+      ],
+      "bonus": 2.0
+    },
+    {
+      "cats": [
+        "maranza",
+        "violenza"
+      ],
+      "bonus": 1.0
+    },
+    {
+      "cats": [
+        "manifestazioni",
+        "stranieri"
+      ],
+      "bonus": 1.0
+    },
+    {
+      "cats": [
+        "islam",
+        "violenza"
+      ],
+      "bonus": 1.5
+    },
+    {
+      "cats": [
+        "politici",
+        "virale"
+      ],
+      "bonus": 1.0
+    },
+    {
+      "cats": [
+        "lgbt",
+        "politici"
+      ],
+      "bonus": 1.0
+    },
+    {
+      "cats": [
+        "lgbt",
+        "virale"
+      ],
+      "bonus": 1.0
+    }
   ],
-
   "exclude_regex": "calciomercato|oroscopo|serie a\\b|champions league|gossip|meteo|ricetta",
-
   "feeds": [
-    { "name": "ANSA Cronaca", "url": "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml" },
-    { "name": "ANSA Politica", "url": "https://www.ansa.it/sito/notizie/politica/politica_rss.xml" },
-    { "name": "Open", "url": "https://www.open.online/feed/" },
-    { "name": "GN Il Giornale", "google": true,
-      "url": "https://news.google.com/rss/search?q=site:ilgiornale.it+when:1d&hl=it&gl=IT&ceid=IT:it" },
-    { "name": "GN Libero", "google": true,
-      "url": "https://news.google.com/rss/search?q=site:liberoquotidiano.it+when:1d&hl=it&gl=IT&ceid=IT:it" },
-    { "name": "GN Il Tempo", "google": true,
-      "url": "https://news.google.com/rss/search?q=site:iltempo.it+when:1d&hl=it&gl=IT&ceid=IT:it" },
-    { "name": "GN Fanpage", "google": true,
-      "url": "https://news.google.com/rss/search?q=site:fanpage.it+when:1d&hl=it&gl=IT&ceid=IT:it" },
-    { "name": "GN Today", "google": true,
-      "url": "https://news.google.com/rss/search?q=site:today.it+when:1d&hl=it&gl=IT&ceid=IT:it" },
-
-    { "name": "GN maranza", "google": true,
-      "url": "https://news.google.com/rss/search?q=maranza+OR+%22baby+gang%22&hl=it&gl=IT&ceid=IT:it&when=1d" },
-    { "name": "GN aggressione stranieri", "google": true,
-      "url": "https://news.google.com/rss/search?q=aggressione+OR+accoltellato+OR+stupro+straniero+OR+immigrato+OR+nordafricano&hl=it&gl=IT&ceid=IT:it&when=1d" },
-    { "name": "GN manifestazioni", "google": true,
-      "url": "https://news.google.com/rss/search?q=corteo+OR+manifestazione+OR+scontri+OR+presidio&hl=it&gl=IT&ceid=IT:it&when=1d" },
-    { "name": "GN sbarchi CPR", "google": true,
-      "url": "https://news.google.com/rss/search?q=sbarchi+OR+CPR+OR+rimpatri+OR+%22ius+scholae%22&hl=it&gl=IT&ceid=IT:it&when=1d" },
-    { "name": "GN politici", "google": true,
-      "url": "https://news.google.com/rss/search?q=Vannacci+OR+Schlein+OR+Fratoianni+OR+Bonelli+OR+%22Partito+democratico%22&hl=it&gl=IT&ceid=IT:it&when=1d" },
-    { "name": "GN islam", "google": true,
-      "url": "https://news.google.com/rss/search?q=islam+OR+moschea+OR+velo+OR+musulmani+Italia&hl=it&gl=IT&ceid=IT:it&when=1d" },
-    { "name": "GN LGBT", "google": true,
-      "url": "https://news.google.com/rss/search?q=%22gay+pride%22+OR+%22coppie+omosessuali%22+OR+adozioni+omosessuali+OR+omofobia&hl=it&gl=IT&ceid=IT:it&when=1d" },
-    { "name": "GN esteri", "google": true,
-      "url": "https://news.google.com/rss/search?q=%22guerra+in+Ucraina%22+OR+Trump+OR+%22Unione+europea%22&hl=it&gl=IT&ceid=IT:it&when=1d" },
-    { "name": "GN video virale", "google": true,
-      "url": "https://news.google.com/rss/search?q=%22video+choc%22+OR+%22video+virale%22+OR+bufera+social+stranieri&hl=it&gl=IT&ceid=IT:it&when=1d" }
+    {
+      "name": "ANSA Cronaca",
+      "url": "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml"
+    },
+    {
+      "name": "ANSA Politica",
+      "url": "https://www.ansa.it/sito/notizie/politica/politica_rss.xml"
+    },
+    {
+      "name": "Open",
+      "url": "https://www.open.online/feed/"
+    },
+    {
+      "name": "GN Il Giornale",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=site:ilgiornale.it+when:1d&hl=it&gl=IT&ceid=IT:it"
+    },
+    {
+      "name": "GN Libero",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=site:liberoquotidiano.it+when:1d&hl=it&gl=IT&ceid=IT:it"
+    },
+    {
+      "name": "GN Il Tempo",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=site:iltempo.it+when:1d&hl=it&gl=IT&ceid=IT:it"
+    },
+    {
+      "name": "GN Fanpage",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=site:fanpage.it+when:1d&hl=it&gl=IT&ceid=IT:it"
+    },
+    {
+      "name": "GN Today",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=site:today.it+when:1d&hl=it&gl=IT&ceid=IT:it"
+    },
+    {
+      "name": "GN maranza",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=maranza+OR+%22baby+gang%22&hl=it&gl=IT&ceid=IT:it&when=1d"
+    },
+    {
+      "name": "GN aggressione stranieri",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=aggressione+OR+accoltellato+OR+stupro+straniero+OR+immigrato+OR+nordafricano&hl=it&gl=IT&ceid=IT:it&when=1d"
+    },
+    {
+      "name": "GN manifestazioni",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=corteo+OR+manifestazione+OR+scontri+OR+presidio&hl=it&gl=IT&ceid=IT:it&when=1d"
+    },
+    {
+      "name": "GN sbarchi CPR",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=sbarchi+OR+CPR+OR+rimpatri+OR+%22ius+scholae%22&hl=it&gl=IT&ceid=IT:it&when=1d"
+    },
+    {
+      "name": "GN politici",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=Vannacci+OR+Schlein+OR+Fratoianni+OR+Bonelli+OR+%22Partito+democratico%22&hl=it&gl=IT&ceid=IT:it&when=1d"
+    },
+    {
+      "name": "GN islam",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=islam+OR+moschea+OR+velo+OR+musulmani+Italia&hl=it&gl=IT&ceid=IT:it&when=1d"
+    },
+    {
+      "name": "GN LGBT",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=%22gay+pride%22+OR+%22coppie+omosessuali%22+OR+adozioni+omosessuali+OR+omofobia&hl=it&gl=IT&ceid=IT:it&when=1d"
+    },
+    {
+      "name": "GN esteri",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=%22guerra+in+Ucraina%22+OR+Trump+OR+%22Unione+europea%22&hl=it&gl=IT&ceid=IT:it&when=1d"
+    },
+    {
+      "name": "GN video virale",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=%22video+choc%22+OR+%22video+virale%22+OR+bufera+social+stranieri&hl=it&gl=IT&ceid=IT:it&when=1d"
+    },
+    {
+      "name": "GN Futuro Nazionale",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=%22Futuro+Nazionale%22+OR+Vannacci+when:1d&hl=it&gl=IT&ceid=IT:it"
+    }
   ]
 }
