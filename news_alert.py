@@ -223,7 +223,30 @@ def notify(cfg, title, body, link, priority, dry=False):
 
 
 # --------------------------------------------------------------------------- core
-def run_cycle(cfg, db, scorer, dry=False):
+def in_window(cfg):
+    """True se adesso (ora locale) cade in una delle fasce 'send_windows' (es. '08:00-09:00')."""
+    wins = cfg.get("send_windows")
+    if not wins:
+        return True
+    try:
+        from zoneinfo import ZoneInfo
+        now = datetime.now(ZoneInfo(cfg.get("timezone", "Europe/Rome")))
+    except Exception:
+        now = datetime.now(timezone(timedelta(hours=1)))
+    cur = now.hour * 60 + now.minute
+    for w in wins:
+        a, b = w.split("-")
+        ah, am = a.split(":")
+        bh, bm = b.split(":")
+        if int(ah) * 60 + int(am) <= cur < int(bh) * 60 + int(bm):
+            return True
+    return False
+
+
+def run_cycle(cfg, db, scorer, dry=False, force=False):
+    if not force and not in_window(cfg):
+        log("fuori dalle fasce orarie di invio: salto il giro")
+        return
     now = datetime.now(timezone.utc)
     max_age = timedelta(hours=float(cfg.get("max_age_hours", 6)))
     threshold = float(cfg.get("alert_threshold", 4.0))
@@ -276,8 +299,13 @@ def run_cycle(cfg, db, scorer, dry=False):
             touched[sid] = age if sid not in touched or age is None else min(age, touched[sid])
     db.commit()
 
+    # valuta tutte le storie recenti (non solo quelle toccate in questo giro):
+    # cosi' nulla di importante si perde fuori dalle fasce orarie o per il limite di avvisi
+    pending_cut = time.time() - float(cfg.get("pending_hours", 14)) * 3600
+    cand = [r[0] for r in db.execute("SELECT id FROM stories WHERE first_seen >= ?", (pending_cut,))]
     alerts = []
-    for sid, age in touched.items():
+    for sid in cand:
+        age = touched.get(sid)
         title, link, srcs, cats, base, level = db.execute(
             "SELECT title,link,sources,cats,base,level FROM stories WHERE id=?", (sid,)
         ).fetchone()
@@ -297,9 +325,7 @@ def run_cycle(cfg, db, scorer, dry=False):
         body = f"{title}\nTemi: {', '.join(cats)}\nTestate ({len(srcs)}): {', '.join(srcs[:6])}"
         notify(cfg, head, body, link, lvl, dry)
         db.execute("UPDATE stories SET level=? WHERE id=?", (lvl, sid))
-    for score, sid, *_ , lvl in alerts[cap:]:
-        db.execute("UPDATE stories SET level=? WHERE id=?", (lvl, sid))
-    db.commit()
+    db.commit()  # gli avvisi oltre il limite restano in attesa per il prossimo giro
     log(f"giro completato: {len(touched)} storie rilevanti, {min(len(alerts), cap)} avvisi")
 
 
@@ -308,6 +334,7 @@ def main():
     ap.add_argument("--config", default=os.path.join(HERE, "config.json"))
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--force", action="store_true", help="ignora le fasce orarie")
     a = ap.parse_args()
     cfg = load_config(a.config)
     db = open_db(os.path.join(HERE, cfg.get("db_file", "news_alert.db")))
@@ -317,7 +344,7 @@ def main():
     while True:
         try:
             cleanup(db)
-            run_cycle(cfg, db, scorer, a.dry)
+            run_cycle(cfg, db, scorer, a.dry, a.force)
         except Exception as e:
             log("errore nel giro:", e)
         if a.once:
