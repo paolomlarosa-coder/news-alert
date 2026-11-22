@@ -21,6 +21,7 @@ import re
 import sqlite3
 import sys
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -87,8 +88,17 @@ def local(tag):
 def fetch_feed(feed, timeout=20):
     """Ritorna lista di dict(title, link, summary, date, source)."""
     req = urllib.request.Request(feed["url"], headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        data = r.read()
+    data = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = r.read()
+            break
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 503) and attempt < 2:
+                time.sleep(8 * (attempt + 1))  # troppe richieste: aspetta e riprova
+                continue
+            raise
     root = ET.fromstring(data)
     out = []
     for el in root.iter():
@@ -222,6 +232,7 @@ def run_cycle(cfg, db, scorer, dry=False):
     touched = {}
 
     for feed in cfg["feeds"]:
+        time.sleep(float(cfg.get("feed_delay_sec", 2)))  # pausa tra un feed e l'altro
         try:
             items = fetch_feed(feed)
         except Exception as e:
