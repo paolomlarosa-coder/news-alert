@@ -2,9 +2,9 @@ name: news-alert
 
 on:
   schedule:
-    # Ogni 15 minuti ma solo nelle ore intorno alle fasce 8-9, 13-14, 19-20 (ora italiana,
-    # coperti sia ora solare sia legale). Lo script poi controlla la fascia esatta.
-    - cron: "*/15 6-8,11-13,17-19 * * *"
+    # Ogni 20 minuti dalle 6 alle 23 circa (ora italiana, coperte ora solare e legale).
+    # Fuori dalle fasce 8-9, 13-14, 19-20 le notizie arrivano in silenzio; dentro, con suono.
+    - cron: "*/20 5-22 * * *"
   workflow_dispatch: {}
 
 concurrency:
