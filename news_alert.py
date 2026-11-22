@@ -269,6 +269,49 @@ def save_archive(rows, dry=False):
     json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 
+def backfill(cfg, scorer, days=30, step=3):
+    # recupera l'ultimo periodo dai feed Google News (operatori after:/before:) e lo mette nell'archivio
+    today = datetime.now(timezone.utc).date()
+    stories = []   # {tk, title, link, srcs, cats, base, ts}
+    for feed in cfg["feeds"]:
+        if "when:1d" not in feed["url"]:
+            continue
+        for off in range(0, days, step):
+            a = today - timedelta(days=off + step)
+            b = today - timedelta(days=off - 1)
+            f = dict(feed, url=feed["url"].replace("when:1d", f"after:{a}+before:{b}"))
+            time.sleep(float(cfg.get("feed_delay_sec", 2)))
+            try:
+                items = fetch_feed(f)
+            except Exception as e:
+                log(f"[!] {feed['name']} {a}: {e}")
+                continue
+            for it in items:
+                cats, base = scorer.classify(f"{it['title']} {it['summary']}")
+                if not cats:
+                    continue
+                tk = tokens(it["title"])
+                ts = int(it["date"].timestamp()) if it["date"] else int(time.time())
+                for st in stories:
+                    if same_story(tk, st["tk"]):
+                        st["srcs"].add(it["source"]); st["cats"] |= set(cats); st["base"] = max(st["base"], base)
+                        st["ts"] = min(st["ts"], ts)
+                        break
+                else:
+                    stories.append({"tk": tk, "title": it["title"], "link": it["link"], "srcs": {it["source"]},
+                                    "cats": set(cats), "base": base, "ts": ts})
+        log(f"backfill: {feed['name']} ok, {len(stories)} storie")
+    floor = float(cfg.get("floor_threshold", 2.5))
+    rows = []
+    for st in stories:
+        sc = scorer.total(st["base"], len(st["srcs"]), None)
+        if sc >= floor:
+            rows.append({"t": st["title"], "l": st["link"], "s": round(sc, 1), "c": sorted(st["cats"]),
+                         "n": len(st["srcs"]), "ts": st["ts"]})
+    save_archive(rows)
+    log(f"backfill completato: {len(rows)} notizie in archivio")
+
+
 def run_cycle(cfg, db, scorer, dry=False, force=False):
     # Fuori dalle fasce orarie le notizie vengono comunque pubblicate nell'elenco di ntfy,
     # ma in silenzio (priorita' 1). Nelle fasce arrivano con suono (priorita' 3-5).
@@ -380,11 +423,15 @@ def main():
     ap.add_argument("--config", default=os.path.join(HERE, "config.json"))
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--backfill", type=int, default=0, help="recupera gli ultimi N giorni nell'archivio")
     ap.add_argument("--force", action="store_true", help="ignora le fasce orarie")
     a = ap.parse_args()
     cfg = load_config(a.config)
     db = open_db(os.path.join(HERE, cfg.get("db_file", "news_alert.db")))
     scorer = Scorer(cfg)
+    if a.backfill:
+        backfill(cfg, scorer, a.backfill)
+        return
     every = int(cfg.get("poll_minutes", 5)) * 60
     log(f"avviato: {len(cfg['feeds'])} feed, controllo ogni {every // 60} min")
     while True:
