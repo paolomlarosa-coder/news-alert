@@ -1,7 +1,7 @@
 {
   "poll_minutes": 5,
-  "max_age_hours": 14,
-  "pending_hours": 14,
+  "max_age_hours": 36,
+  "pending_hours": 36,
   "timezone": "Europe/Rome",
   "send_windows": [
     "08:00-09:00",
@@ -10,7 +10,7 @@
   ],
   "alert_threshold": 4.0,
   "floor_threshold": 2.5,
-  "max_silent_per_cycle": 15,
+  "max_silent_per_cycle": 45,
   "feed_delay_sec": 0.7,
   "boom_sources": 4,
   "per_extra_source": 1.0,
