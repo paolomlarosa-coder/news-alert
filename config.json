@@ -98,6 +98,34 @@
     "conte": {
       "weight": 2.0,
       "regex": "giuseppe conte|\\bconte\\b.{0,40}(m5s|5 stelle|movimento|grillo)|(m5s|5 stelle).{0,40}\\bconte\\b"
+    },
+    "porcu": {
+      "weight": 3.0,
+      "regex": "alessio porcu|\\bporcu\\b"
+    },
+    "pomarici": {
+      "weight": 3.0,
+      "regex": "pomarici"
+    },
+    "fiorito": {
+      "weight": 3.0,
+      "regex": "\\bfiorito\\b"
+    },
+    "tatangelo": {
+      "weight": 3.0,
+      "regex": "tatangelo"
+    },
+    "fusco": {
+      "weight": 3.0,
+      "regex": "\\bfusco\\b"
+    },
+    "ciociaria": {
+      "weight": 3.0,
+      "regex": "ciociaria|ciociaro|ciociara"
+    },
+    "politica_ciociaria": {
+      "weight": 3.5,
+      "regex": "(?is)(?=.*(politic|consiglio comunale|consiglio regionale|consigliere|sindaco|sindaci|elezion|giunta|assessor|regione lazio|provincia|candidat|comizio|partito|\\bpd\\b|lega|fratelli d.italia|forza italia|m5s|futuro nazionale|vannacci|amministrative|opposizione|maggioranza|mozione|dimission))(?=.*(ciociaria|frosinone|frusinate|cassino|sora\\b|anagni|alatri|veroli|ceccano|fiuggi|isola del liri|pontecorvo|arpino|atina|ferentino|ripi|pofi|ciociari|valcomino|valle di comino))"
     }
   },
   "combos": [
@@ -244,6 +272,21 @@
       "name": "GN Meloni Salis Conte",
       "google": true,
       "url": "https://news.google.com/rss/search?q=Meloni+OR+%22Ilaria+Salis%22+OR+%22Giuseppe+Conte%22+when:1d&hl=it&gl=IT&ceid=IT:it"
+    },
+    {
+      "name": "GN Ciociaria",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=Ciociaria+when:1d&hl=it&gl=IT&ceid=IT:it"
+    },
+    {
+      "name": "GN Nomi locali",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=%22Alessio+Porcu%22+OR+Pomarici+OR+Tatangelo+OR+Fiorito+OR+Fusco+when:1d&hl=it&gl=IT&ceid=IT:it"
+    },
+    {
+      "name": "GN Politica Ciociaria",
+      "google": true,
+      "url": "https://news.google.com/rss/search?q=politica+(Ciociaria+OR+Frosinone+OR+Sora+OR+Cassino)+when:1d&hl=it&gl=IT&ceid=IT:it"
     }
   ]
 }
