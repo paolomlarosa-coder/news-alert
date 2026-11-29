@@ -1,23 +1,18 @@
 name: news-alert
 
-
 on:
   schedule:
     # Ogni 20 minuti dalle 6 alle 23 circa (ora italiana, coperte ora solare e legale).
     # Fuori dalle fasce 8-9, 13-14, 19-20 le notizie arrivano in silenzio; dentro, con suono.
-    - cron: "*/20 5-22 * * *"→ Runs every 20 minutes, between 05:00 and 22:59
-
+    - cron: "*/20 5-22 * * *"
   workflow_dispatch: {}       # avvio manuale dal pulsante "Run workflow"
-
 
 concurrency:
   group: news-alert
   cancel-in-progress: false
 
-
 permissions:
   contents: write
-
 
 jobs:
   check:
@@ -26,7 +21,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-
       - name: Ripristina memoria notizie già viste
         uses: actions/cache@v4
         with:
@@ -34,11 +28,23 @@ jobs:
           key: newsdb2-${{ github.run_id }}
           restore-keys: newsdb2-
 
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-
       - name: Archivio storico (solo la prima volta, ultimi 30 giorni)
         run: test -f archive.json || python news_alert.py --backfill 30
+
+      - name: Controlla le notizie
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python news_alert.py --once
+
+      - name: Salva archivio notizie
+        run: |
+          git config user.name "news-alert"
+          git config user.email "news-alert@users.noreply.github.com"
+          git add archive.json || true
+          git diff --cached --quiet || (git commit -m "archivio" && git pull --rebase -q && git push -q)
